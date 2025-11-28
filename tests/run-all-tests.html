@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shrinker - Test Runner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #4ec9b0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4ec9b0;
+            padding-bottom: 10px;
+        }
+
+        .test-section {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .test-section h2 {
+            color: #569cd6;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #005a9e;
+        }
+
+        button:active {
+            background: #004578;
+        }
+
+        .output {
+            background: #1e1e1e;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+
+        .pass {
+            color: #4ec9b0;
+        }
+
+        .fail {
+            color: #f48771;
+        }
+
+        .info {
+            color: #9cdcfe;
+        }
+
+        .summary {
+            background: #2d2d30;
+            border-left: 4px solid #007acc;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .summary h3 {
+            color: #4ec9b0;
+            margin-bottom: 10px;
+        }
+
+        .summary-item {
+            margin: 5px 0;
+        }
+
+        .run-all-btn {
+            background: #16a34a;
+            font-size: 1rem;
+            padding: 10px 20px;
+        }
+
+        .run-all-btn:hover {
+            background: #15803d;
+        }
+
+        .clear-btn {
+            background: #dc2626;
+        }
+
+        .clear-btn:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 URL Shrinker Test Suite</h1>
+
+        <div class="test-section">
+            <h2>Test Controls</h2>
+            <button class="run-all-btn" onclick="runAllTests()">Run All Tests</button>
+            <button class="clear-btn" onclick="clearOutput()">Clear Output</button>
+        </div>
+
+        <div class="test-section">
+            <h2>Unit Tests</h2>
+            <button onclick="runValidatorTests()">Run Validator Tests</button>
+            <button onclick="runIdGeneratorTests()">Run ID Generator Tests</button>
+            <button onclick="runStorageTests()">Run Storage Tests</button>
+            <button onclick="runRedirectHandlerTests()">Run Redirect Handler Tests</button>
+            <div id="output" class="output"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Property-Based Tests</h2>
+            <button onclick="runUrlValidationPropertyTest()">Run URL Validation Property Test</button>
+            <button onclick="runIdUniquenessPropertyTest()">Run ID Uniqueness Property Test</button>
+            <button onclick="runIdLengthConstraintPropertyTest()">Run ID Length Constraint Property Test</button>
+            <button onclick="runStorageRoundTripPropertyTest()">Run Storage Round Trip Property Test</button>
+            <button onclick="runDuplicateDetectionPropertyTest()">Run Duplicate Detection Property Test</button>
+            <button onclick="runDataPersistencePropertyTest()">Run Data Persistence Property Test</button>
+            <button onclick="runJsonSerializationPropertyTest()">Run JSON Serialization Property Test</button>
+            <div id="output" class="output"></div>
+        </div>
+
+        <div id="summary" class="summary" style="display: none;">
+            <h3>Test Summary</h3>
+            <div id="summaryContent"></div>
+        </div>
+    </div>
+
+    <!-- Import all modules -->
+    <script src="../src/validators.js"></script>
+    <script src="../src/idGenerator.js"></script>
+    <script src="../src/storage.js"></script>
+    <script src="../src/redirectHandler.js"></script>
+    <script src="../src/uiController.js"></script>
+
+    <!-- Import all tests -->
+    <script src="validators.test.js"></script>
+    <script src="validators.property.test.js"></script>
+    <script src="idGenerator.test.js"></script>
+    <script src="idGenerator.property.test.js"></script>
+    <script src="storage.test.js"></script>
+    <script src="storage.property.test.js"></script>
+    <script src="redirectHandler.test.js"></script>
+
+    <script>
+        let totalPassed = 0;
+        let totalFailed = 0;
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = message;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+            document.getElementById('summary').style.display = 'none';
+            totalPassed = 0;
+            totalFailed = 0;
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('summary');
+            const summaryContent = document.getElementById('summaryContent');
+
+            const total = totalPassed + totalFailed;
+            const percentage = total > 0 ? Math.round((totalPassed / total) * 100) : 0;
+
+            summaryContent.innerHTML = `
+                <div class="summary-item"><span class="pass">✓ Passed:</span> ${totalPassed}</div>
+                <div class="summary-item"><span class="fail">✗ Failed:</span> ${totalFailed}</div>
+                <div class="summary-item"><span class="info">Total:</span> ${total}</div>
+                <div class="summary-item"><span class="info">Success Rate:</span> ${percentage}%</div>
+            `;
+
+            summary.style.display = 'block';
+        }
+
+        function runAllTests() {
+            clearOutput();
+            log('Starting all tests...', 'info');
+            log('', 'info');
+
+            // Capture console output
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            console.log = function(...args) {
+                log(args.join(' '), 'info');
+            };
+
+            console.error = function(...args) {
+                log(args.join(' '), 'fail');
+            };
+
+            try {
+                // Run all test suites
+                runValidatorTests();
+                log('', 'info');
+                runIdGeneratorTests();
+                log('', 'info');
+                runStorageTests();
+                log('', 'info');
+                runRedirectHandlerTests();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            log('', 'info');
+            log('All tests completed!', 'info');
+            updateSummary();
+        }
+
+        // Override test functions to capture results
+        const originalRunValidatorTests = runValidatorTests;
+        const originalRunIdGeneratorTests = runIdGeneratorTests;
+        const originalRunStorageTests = runStorageTests;
+        const originalRunRedirectHandlerTests = runRedirectHandlerTests;
+        const originalRunUrlValidationPropertyTest = runUrlValidationPropertyTest;
+        const originalRunIdUniquenessPropertyTest = runIdUniquenessPropertyTest;
+        const originalRunIdLengthConstraintPropertyTest = runIdLengthConstraintPropertyTest;
+        const originalRunStorageRoundTripPropertyTest = runStorageRoundTripPropertyTest;
+        const originalRunDuplicateDetectionPropertyTest = runDuplicateDetectionPropertyTest;
+        const originalRunDataPersistencePropertyTest = runDataPersistencePropertyTest;
+        const originalRunJsonSerializationPropertyTest = runJsonSerializationPropertyTest;
+
+        runValidatorTests = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunValidatorTests();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runIdGeneratorTests = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunIdGeneratorTests();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runStorageTests = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunStorageTests();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runRedirectHandlerTests = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunRedirectHandlerTests();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runUrlValidationPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunUrlValidationPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runIdUniquenessPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunIdUniquenessPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runIdLengthConstraintPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunIdLengthConstraintPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runStorageRoundTripPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunStorageRoundTripPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runDuplicateDetectionPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunDuplicateDetectionPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runDataPersistencePropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunDataPersistencePropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        runJsonSerializationPropertyTest = function() {
+            const output = document.getElementById('output');
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            let passed = 0;
+            let failed = 0;
+
+            console.log = function(msg) {
+                log(msg, 'info');
+                if (msg.startsWith('✓')) passed++;
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            console.error = function(msg) {
+                log(msg, 'fail');
+                if (msg.startsWith('✗')) failed++;
+            };
+
+            try {
+                originalRunJsonSerializationPropertyTest();
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+
+            totalPassed += passed;
+            totalFailed += failed;
+        };
+
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            log('Test runner ready. Click "Run All Tests" to start.', 'info');
+        });
+    </script>
+</body>
+</html>

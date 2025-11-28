@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Generator Property Tests</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #4ec9b0;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px 10px 0;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        .output {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+        .pass {
+            color: #4ec9b0;
+        }
+        .fail {
+            color: #f48771;
+        }
+        .info {
+            color: #9cdcfe;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ID Generator Property Tests</h1>
+        <button onclick="runProperty2()">Run Property 2: ID Uniqueness</button>
+        <button onclick="runProperty3()">Run Property 3: ID Length Constraint</button>
+        <button onclick="clearOutput()">Clear Output</button>
+        <div id="output" class="output"></div>
+    </div>
+
+    <script src="src/idGenerator.js"></script>
+    <script src="tests/idGenerator.property.test.js"></script>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = type;
+            line.textContent = message;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        function runProperty2() {
+            clearOutput();
+            log('Starting Property 2: ID Uniqueness Test', 'info');
+            log('', 'info');
+
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            console.log = function(...args) {
+                log(args.join(' '), 'info');
+            };
+
+            console.error = function(...args) {
+                log(args.join(' '), 'fail');
+            };
+
+            try {
+                const result = runIdUniquenessPropertyTest();
+                log('', 'info');
+                log(result ? 'Property 2 PASSED' : 'Property 2 FAILED', result ? 'pass' : 'fail');
+            } catch (error) {
+                log(`Error: ${error.message}`, 'fail');
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+        }
+
+        function runProperty3() {
+            clearOutput();
+            log('Starting Property 3: ID Length Constraint Test', 'info');
+            log('', 'info');
+
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            console.log = function(...args) {
+                log(args.join(' '), 'info');
+            };
+
+            console.error = function(...args) {
+                log(args.join(' '), 'fail');
+            };
+
+            try {
+                const result = runIdLengthConstraintPropertyTest();
+                log('', 'info');
+                log(result ? 'Property 3 PASSED' : 'Property 3 FAILED', result ? 'pass' : 'fail');
+            } catch (error) {
+                log(`Error: ${error.message}`, 'fail');
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+            }
+        }
+
+        window.addEventListener('load', () => {
+            log('Test runner ready. Click buttons to run tests.', 'info');
+        });
+    </script>
+</body>
+</html>

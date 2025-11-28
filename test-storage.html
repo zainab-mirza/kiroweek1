@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage Module Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        .pass { color: #4ec9b0; }
+        .fail { color: #f48771; }
+        .info { color: #9cdcfe; }
+        pre {
+            background: #252526;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Storage Module Test</h1>
+    <pre id="output"></pre>
+
+    <script src="src/storage.js"></script>
+    <script src="tests/storage.test.js"></script>
+    <script src="tests/storage.property.test.js"></script>
+
+    <script>
+        const output = document.getElementById('output');
+
+        function log(msg, type = 'info') {
+            const span = document.createElement('div');
+            span.className = type;
+            span.textContent = msg;
+            output.appendChild(span);
+        }
+
+        // Redirect console to output
+        const originalLog = console.log;
+        const originalError = console.error;
+
+        console.log = function(...args) {
+            log(args.join(' '), 'info');
+            originalLog.apply(console, args);
+        };
+
+        console.error = function(...args) {
+            log(args.join(' '), 'fail');
+            originalError.apply(console, args);
+        };
+
+        // Run tests
+        log('='.repeat(60), 'info');
+        log('Storage Module Tests', 'info');
+        log('='.repeat(60), 'info');
+        log('', 'info');
+
+        log('UNIT TESTS', 'info');
+        log('-'.repeat(60), 'info');
+        const unitPassed = runStorageTests();
+        log('', 'info');
+
+        log('PROPERTY-BASED TESTS', 'info');
+        log('-'.repeat(60), 'info');
+        const propPassed = runAllStoragePropertyTests();
+        log('', 'info');
+
+        log('='.repeat(60), 'info');
+        if (unitPassed && propPassed) {
+            log('✓ All Storage Tests PASSED', 'pass');
+        } else {
+            log('✗ Some Storage Tests FAILED', 'fail');
+        }
+        log('='.repeat(60), 'info');
+    </script>
+</body>
+</html>

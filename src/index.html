@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shrinker - Simple, Private, Fast</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>URL Shrinker</h1>
+            <p class="subtitle">Shorten URLs instantly. No tracking. No ads. No backend.</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <label for="urlInput">Enter your long URL:</label>
+                <div class="input-group">
+                    <input
+                        type="text"
+                        id="urlInput"
+                        placeholder="https://example.com/very/long/url/path"
+                        aria-label="URL input field"
+                    >
+                    <button id="shortenBtn" aria-label="Shorten URL button">
+                        Shorten URL
+                    </button>
+                </div>
+                <div id="errorMessage" class="error-message" role="alert" aria-live="polite"></div>
+            </section>
+
+            <section id="resultSection" class="result-section hidden">
+                <div class="result-container">
+                    <p class="result-label">Your shortened URL:</p>
+                    <div class="result-display">
+                        <input
+                            type="text"
+                            id="shortenedUrl"
+                            readonly
+                            aria-label="Shortened URL"
+                        >
+                        <button id="copyBtn" class="copy-btn" aria-label="Copy shortened URL to clipboard">
+                            Copy
+                        </button>
+                    </div>
+                    <p id="copyFeedback" class="copy-feedback"></p>
+                </div>
+            </section>
+
+            <section id="redirectSection" class="redirect-section hidden">
+                <div class="redirect-container">
+                    <p id="redirectMessage" class="redirect-message"></p>
+                    <button id="homeBtn" class="home-btn">Back to Shrinker</button>
+                </div>
+            </section>
+
+            <section class="info-section">
+                <h2>How it works</h2>
+                <ul>
+                    <li>Enter a long URL and click "Shorten URL"</li>
+                    <li>Get a short, shareable link instantly</li>
+                    <li>Share the link with anyone</li>
+                    <li>When accessed, it redirects to the original URL</li>
+                    <li>All data stays on your device - no tracking, no ads</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2024 URL Shrinker. Privacy-first. Open source.</p>
+        </footer>
+    </div>
+
+    <!-- Load modules in dependency order -->
+    <script src="validators.js"></script>
+    <script src="idGenerator.js"></script>
+    <script src="storage.js"></script>
+    <script src="redirectHandler.js"></script>
+    <script src="uiController.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
